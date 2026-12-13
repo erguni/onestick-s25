@@ -778,7 +778,18 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          for attempt in 1 2 3; do
+            echo "Build attempt $attempt of 3"
+            if gradle assembleDebug --no-daemon; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle dependency resolution failed; retrying in 60 seconds..."
+              sleep 60
+            fi
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: OneStickS25-debug-apk
